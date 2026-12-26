@@ -34,6 +34,8 @@ export class FileReceiver {
     private readonly deps: {
       allowed: () => boolean;
       directory: string;
+      /** Largest file the session may receive now (the relay's limit), or undefined for any size. */
+      maxBytes?: () => number | null | undefined;
       reveal: (file: string) => void;
       send: (wire: string) => void;
     },
@@ -68,6 +70,11 @@ export class FileReceiver {
     await this.abandon();
     if (!this.deps.allowed()) {
       this.reply({ code: 'not_allowed', id, message: '', t: 'error' });
+      return;
+    }
+    const maxBytes = this.deps.maxBytes?.();
+    if (typeof maxBytes === 'number' && size > maxBytes) {
+      this.reply({ code: 'too_large_for_relay', id, message: String(maxBytes), t: 'error' });
       return;
     }
     const partial = partialPath(this.deps.directory);

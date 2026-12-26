@@ -31,7 +31,8 @@ const publisherMessageSchema = z.discriminatedUnion('t', [
   z.object({ id, received: z.number().int().nonnegative(), t: z.literal('ack') }),
   z.object({ id, name: z.string().max(1024), t: z.literal('done') }),
   z.object({
-    code: z.enum(['downloads_denied', 'not_allowed', 'write_failed']),
+    // `too_large_for_relay`: `message` is the relay's file limit in bytes.
+    code: z.enum(['downloads_denied', 'not_allowed', 'too_large_for_relay', 'write_failed']),
     id,
     message: z.string().max(500),
     t: z.literal('error'),
